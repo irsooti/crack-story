@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Segnapunti Crack Story</title>
+<meta name="claude:search" content="Segnapunti per il gioco di carte Crack Story, da 2 a 8 giocatori. Si inseriscono i nomi, si tocca chi vince ogni manche e la carta con la sua iniziale si aggiunge alla fila; chi arriva per primo al traguardo riceve i coriandoli. Raggi arancio e rosa, nuvole, corona e carte lettera nello stile del gioco, con albo delle vittorie. Scoreboard, score keeper.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5b4a9f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -14 112 112'%3E%3Crect x='-6' y='-14' width='112' height='112' rx='24' fill='%235b4a9f'/%3E%3Cpath d='M14 74 8 24 34 46 50 12 66 46 92 24 86 74Q50 58 14 74Z' fill='%23f3c04a' stroke='%23f3c04a' stroke-width='6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Smooch+Sans:wght@800&family=Outfit:wght@400;600&display=swap">
+<style>
+/* Colori ripresi dalla scatola e dalle carte del gioco */
+:root{color-scheme:light;--orange:#ea6a3b;--pink:#e682b4;--violet:#5b4a9f;--teal:#62b29a;--sun:#f3c04a;--ink:#172536;--light:#efeeef;--round:"Smooch Sans","Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--violet);color:#fff;font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:var(--round);font-weight:800;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;padding:10px 18px;background:#fff;color:var(--ink);font-weight:600;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:-5px;box-shadow:0 0 0 3px #fff}
+.go{background:var(--sun);font-size:18px;min-height:56px}
+.rays{background:repeating-conic-gradient(from -8deg at 50% 62%,var(--orange) 0 15deg,var(--pink) 15deg 30deg)}
+.card{display:block;flex:none;width:var(--w,36px);aspect-ratio:58/88;border-radius:calc(var(--w,36px)*.09);overflow:hidden;box-shadow:0 2px 0 #17253640;font-family:var(--round);font-weight:800;text-anchor:middle}
+.card.no{border:2px dashed currentColor;box-shadow:none;opacity:.55}
+.crown{display:block;fill:var(--sun)}
+.plate{display:inline-block;background:var(--sun);color:var(--ink);border:.07em solid var(--ink);box-shadow:0 0 0 .07em var(--sun);border-radius:.2em;padding:0 .2em;rotate:-4deg}
+
+/* preparazione */
+.hero{position:relative;overflow:hidden;padding:max(22px,env(safe-area-inset-top)) 16px 84px;text-align:center}
+.hero .crown{width:62px;margin:0 auto 2px;rotate:-4deg}
+.logo{font-size:clamp(76px,23vw,124px);line-height:.8}
+.logo span{display:block;width:max-content;margin-inline:auto}
+.logo span:first-child{rotate:-4deg;text-shadow:0 .035em 0 #17253655}
+.logo .plate{font-size:.72em;line-height:.95;margin-top:.1em}
+.clouds{position:absolute;left:0;bottom:-1px;width:100%;height:110px;display:block}
+.body{max-width:560px;margin:auto;padding:16px max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:22px}
+#setup h2{font-size:32px}
+#setup p{margin:0}
+form{display:grid;gap:22px}
+#players{display:grid;gap:8px;margin:10px 0 8px;padding:0;list-style:none}
+#players li{display:flex;background:var(--c);color:var(--i);border-radius:12px;box-shadow:0 0 0 2px #ffffff40}
+#players input{flex:1;background:none;border:0;padding:12px 16px;min-height:52px;font-size:18px;font-weight:600;border-radius:12px}
+#players input::placeholder{color:inherit;opacity:.75;font-weight:400}
+#players button{background:none;color:inherit;font-size:24px;line-height:1;width:52px;padding:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:48px;padding:0;font-size:22px}
+.step output{font-size:44px;width:44px;text-align:center}
+#err{color:var(--sun);font-weight:600}
+#err:empty{display:none}
+.acts{display:grid;gap:10px}
+#albo ol{list-style:none;padding:0;margin:10px 0}
+#albo li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #ffffff45;overflow-wrap:anywhere}
+#albo li span{flex:1}
+#albo .crown{width:26px;flex:none}
+#albo b{flex:none}
+small{font-size:13px}
+
+/* partita */
+#game{min-height:100%;display:flex;flex-direction:column}
+#game header{display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+#game header div{flex:1}
+#game h1{font-size:32px;line-height:1}
+#game header p{margin:2px 0 0;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+#game header button{padding:8px 14px}
+#bands{flex:1;display:flex;flex-direction:column}
+#bands button{flex:1 0 72px;display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;border-radius:0;color:var(--i);text-align:left;padding:8px max(20px,env(safe-area-inset-right)) 8px max(20px,env(safe-area-inset-left));background:repeating-conic-gradient(from 6deg at 50% 50%,#ffffff24 0 12deg,#fff0 12deg 24deg) var(--c)}
+#bands button:last-child{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+#bands button:active{filter:brightness(1.08)}
+#bands .big{font-size:clamp(32px,9vw,60px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hand{display:flex;gap:5px;flex:none;--w:clamp(28px,calc(36vw/var(--n)),42px)}
+.few .hand{--w:clamp(30px,calc(42vw/var(--n)),76px)}
+.new{animation:deal .35s ease-out}
+@keyframes deal{from{transform:translateY(-60px) rotate(-25deg);opacity:0}}
+
+/* vittoria */
+dialog{border:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;color:var(--ink);overflow:auto}
+dialog .clouds{position:fixed;height:38%}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.win{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));text-align:center}
+#wincard{rotate:-5deg;--w:clamp(96px,min(32vw,19vh),160px)}
+#wincard .crown{width:calc(var(--w)*.8);margin:0 auto calc(var(--w)*-.09);position:relative;stroke:var(--ink);stroke-width:2}
+.win h2{font-size:clamp(40px,min(14vw,11vh),84px);line-height:1}
+.win h2 span{display:block;width:max-content;margin-inline:auto}
+.win h2 .plate{font-size:min(1em,calc(150vw/var(--len)));margin-top:.14em;rotate:-2deg;white-space:nowrap}
+.win p{margin:0;font-weight:600;background:#fff;border-radius:12px;padding:8px 14px;max-width:560px;text-wrap:balance;overflow-wrap:anywhere}
+.win .acts{width:min(100%,360px);grid-template-columns:1fr 1fr}
+.win .acts button{padding-inline:8px}
+#again,#party{grid-column:1/-1}
+@media(prefers-reduced-motion:reduce){.new{animation:none}}
+</style>
+</head>
+<body>
+<main id="setup" hidden>
+  <div class="hero rays">
+    <svg class="clouds" viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <svg class="crown" viewBox="0 0 100 80" aria-hidden="true"></svg>
+    <h1 class="logo"><span>CRACK</span> <span class="plate">STORY</span></h1>
+  </div>
+  <div class="body">
+  <p>Otto carte a testa: chi le finisce per primo vince la manche. Tu tocchi il suo nome, ai conti ci penso io.</p>
+  <form id="form" novalidate>
+    <section>
+      <h2>Chi gioca?</h2>
+      <ul id="players"></ul>
+      <button type="button" id="add">Aggiungi giocatore</button>
+    </section>
+    <div class="row">
+      <h2>Manche per vincere</h2>
+      <div class="step">
+        <button type="button" id="less" aria-label="Una manche in meno">−</button>
+        <output id="target" class="big"></output>
+        <button type="button" id="more" aria-label="Una manche in più">+</button>
+      </div>
+    </div>
+    <div class="acts">
+      <p id="err" role="alert"></p>
+      <button class="go">Inizia una nuova partita</button>
+      <button type="button" id="back">Torna alla partita in corso</button>
+    </div>
+  </form>
+  <section id="albo">
+    <h2>Albo delle vittorie</h2>
+    <ol></ol>
+    <button type="button" id="clear"></button>
+  </section>
+  <small>Segnapunti non ufficiale. Crack Story è un gioco di Yaqua.</small>
+  </div>
+</main>
+
+<main id="game" hidden>
+  <header>
+    <div><h1 id="round"></h1><p id="hint"></p></div>
+    <button id="undo">Annulla</button>
+    <button id="menu">Menu</button>
+  </header>
+  <div id="bands"></div>
+</main>
+
+<dialog id="victory" class="rays" aria-labelledby="winner">
+  <svg class="clouds" viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="win">
+    <div id="wincard" aria-hidden="true"></div>
+    <h2 id="winner"></h2>
+    <p id="score"></p>
+    <div class="acts">
+      <button class="go" id="again">Rivincita</button>
+      <button id="party">Altri coriandoli!</button>
+      <button id="change">Cambia giocatori</button>
+      <button id="oops">Annulla manche</button>
+    </div>
+  </div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+</dialog>
+
+<script>
+{
+const KEY='crack-story', MAX=8, MAXT=5;
+const INK='#172536';
+const COLORS=['#f3c04a','#62b29a','#ea6a3b','#e682b4','#5b4a9f','#efeeef','#33455a','#b9abe4'];
+const INKS=[INK,INK,INK,INK,'#fff',INK,'#fff',INK];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const tint=i=>`--c:${COLORS[i]};--i:${INKS[i]}`;
+const CROWN='<path d="M14 74 8 24 34 46 50 12 66 46 92 24 86 74Q50 58 14 74Z" stroke-linejoin="round"/><circle cx="8" cy="22" r="8"/><circle cx="50" cy="11" r="8.5"/><circle cx="92" cy="22" r="8"/>';
+const RAYS=Array.from({length:10},(_,k)=>{const p=a=>`${29+90*Math.cos(a)} ${44+90*Math.sin(a)}`,a=k*Math.PI/5;return `<path d="M29 44 ${p(a)} ${p(a+Math.PI/10)}Z"/>`}).join('');
+// Carta lettera: cornice a raggi, riquadro bianco con gli angoli scavati, iniziale grande e due piccole.
+const card=(l,c='#dcdae0',cls='')=>`<svg class="card ${cls}" viewBox="0 0 58 88" aria-hidden="true"><path fill="${c}" d="M0 0h58v88H0z"/><g fill="#fff" opacity=".3">${RAYS}</g><path fill="#fff" d="M15 10H43A7 7 0 0 0 50 17V71A7 7 0 0 0 43 78H15A7 7 0 0 0 8 71V17A7 7 0 0 0 15 10Z"/><g fill="#fff"><circle cx="9" cy="10" r="6.5"/><circle cx="49" cy="10" r="6.5"/></g><g fill="${INK}"><text x="9" y="13.5" font-size="11">${esc(l)}</text><text x="49" y="13.5" font-size="11">${esc(l)}</text><text x="29" y="66" font-size="64">${esc(l)}</text></g></svg>`;
+const initial=n=>([...n][0]||'?').toLocaleUpperCase('it');
+
+// game.rounds contiene l'indice del vincitore di ogni manche: punteggi e vittoria si ricavano da lì.
+let state={draft:['',''],target:3,game:null,history:[]};
+try{state={...state,...JSON.parse(localStorage.getItem(KEY))}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
+
+const scores=g=>g.names.map((_,i)=>g.rounds.filter(r=>r===i).length);
+const winnerOf=g=>g?scores(g).findIndex(s=>s>=g.target):-1;
+let view=state.game?'game':'setup', lastTap=-1e9;
+
+/* ---------- viste ---------- */
+function drawPlayers(){
+  $('players').innerHTML=state.draft.map((n,i)=>`<li style="${tint(i)}"><input id="p${i}" value="${esc(n)}" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Giocatore ${i+1}" aria-label="Nome del giocatore ${i+1}">${state.draft.length>2?`<button type="button" data-del="${i}" aria-label="Togli ${esc(n)||'giocatore '+(i+1)}">×</button>`:''}</li>`).join('');
+  $('add').hidden=state.draft.length>=MAX;
+}
+function drawSetup(){
+  drawPlayers();
+  $('target').value=state.target;
+  $('less').disabled=state.target<=1;
+  $('more').disabled=state.target>=MAXT;
+  $('back').hidden=!state.game;
+  const wins=new Map;
+  for(const n of state.history)wins.set(n,(wins.get(n)||0)+1);
+  $('albo').hidden=!wins.size;
+  $('albo').querySelector('ol').innerHTML=[...wins].sort((a,b)=>b[1]-a[1]).map(([n,w])=>`<li><svg class="crown" viewBox="0 0 100 80" aria-hidden="true">${CROWN}</svg><span>${esc(n)}</span><b>${w} ${w===1?'partita':'partite'}</b></li>`).join('');
+  $('clear').textContent='Azzera l’albo';
+  delete $('clear').dataset.sure;
+}
+function drawGame(dealt=-1){
+  const g=state.game, s=scores(g);
+  $('round').textContent=`Manche ${g.rounds.length+(winnerOf(g)<0?1:0)}`;
+  // da regolamento, chi ha vinto la manche inizia la successiva
+  const last=g.rounds.at(-1);
+  $('hint').textContent=last===undefined?'Tocca chi vince':`Inizia ${g.names[last]}. Tocca chi vince`;
+  $('undo').disabled=!g.rounds.length;
+  $('bands').className=g.names.length<6?'few':'';
+  $('bands').innerHTML=g.names.map((n,i)=>`<button data-i="${i}" style="${tint(i)};--n:${g.target}" aria-label="${esc(n)}, ${s[i]} manche su ${g.target}. Assegna la manche"><span class="big">${esc(n)}</span><span class="hand">${Array.from({length:g.target},(_,k)=>k<s[i]?card(initial(n),undefined,i===dealt&&k===s[i]-1?'new':''):'<span class="card no"></span>').join('')}</span></button>`).join('');
+}
+function render(dealt){
+  $('setup').hidden=view!=='setup';
+  $('game').hidden=view!=='game';
+  if(view==='setup')drawSetup();else drawGame(dealt);
+  const w=view==='game'?winnerOf(state.game):-1, d=$('victory');
+  if(w<0){stopConfetti();if(d.open)d.close();return}
+  const g=state.game, n=g.names[w];
+  $('wincard').innerHTML=`<svg class="crown" viewBox="-4 -2 108 82">${CROWN}</svg>${card(initial(n),COLORS[w])}`;
+  $('winner').innerHTML=`<span>Vince</span> <span class="plate" style="--len:${Math.max(4,[...n].length)}">${esc(n)}</span>`;
+  const rest=scores(g).map((s,i)=>[g.names[i],s]).filter((_,i)=>i!==w).sort((a,b)=>b[1]-a[1]);
+  $('score').textContent=`${g.target} manche. Dietro: ${rest.map(([a,s])=>`${a} ${s}`).join(', ')}.`;
+  if(!d.open)d.showModal();
+  throwConfetti();
+}
+// La vittoria entra nell'albo quando si lascia la partita finita, così annullare l'ultima manche resta possibile.
+function archive(){
+  const w=winnerOf(state.game);
+  if(w>=0){state.history.push(state.game.names[w]);state.game=null}
+}
+function go(v,dealt){view=v;save();render(dealt)}
+
+/* ---------- preparazione ---------- */
+document.querySelector('.hero .crown').innerHTML=CROWN;
+const puff=(c,...xs)=>`<g fill="${c}">${xs.map(([x,y,rx,ry])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`).join('')}</g>`;
+for(const s of document.querySelectorAll('.clouds'))s.innerHTML=
+  puff('#62b29a',[300,75,55,48],[355,55,60,50],[400,40,45,40],[250,100,45,36])+
+  puff('#f3c04a',[330,108,42,34],[385,92,45,40],[280,118,35,24])+
+  puff('#5b4a9f',[0,62,48,44],[55,78,42,38],[105,96,40,30],[160,108,45,20],[230,114,60,18],[320,116,70,14],[400,114,50,16]);
+$('players').addEventListener('input',e=>{state.draft[+e.target.id.slice(1)]=e.target.value;$('err').textContent='';save()});
+$('players').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
+  const next=$('p'+(+e.target.id.slice(1)+1));
+  if(next){e.preventDefault();next.focus()}
+});
+$('players').addEventListener('click',e=>{
+  const b=e.target.closest('[data-del]');
+  if(b){state.draft.splice(+b.dataset.del,1);save();drawPlayers();$('add').focus()}
+});
+$('add').onclick=()=>{state.draft.push('');save();drawPlayers();$('p'+(state.draft.length-1)).focus()};
+const step=d=>{state.target=Math.min(MAXT,Math.max(1,state.target+d));save();drawSetup()};
+$('less').onclick=()=>step(-1);
+$('more').onclick=()=>step(1);
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  const names=state.draft.map(n=>n.trim()).filter(Boolean);
+  if(names.length<2){$('err').textContent='Servono almeno due nomi.';return}
+  if(new Set(names.map(n=>n.toLocaleLowerCase('it'))).size<names.length){$('err').textContent='Due giocatori hanno lo stesso nome: cambiane uno.';return}
+  $('err').textContent='';
+  state.draft=[...names];
+  state.game={names,target:state.target,rounds:[]};
+  go('game');
+};
+$('back').onclick=()=>go('game');
+$('clear').onclick=e=>{
+  if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='Sicuro? Tocca ancora per azzerare';return}
+  state.history=[];go('setup');
+};
+
+/* ---------- partita ---------- */
+$('bands').onclick=e=>{
+  const b=e.target.closest('[data-i]');
+  if(!b||winnerOf(state.game)>=0||e.timeStamp-lastTap<500)return; // ignora il doppio tocco
+  lastTap=e.timeStamp;
+  const i=+b.dataset.i;
+  state.game.rounds.push(i);
+  go('game',i);
+  if(!$('victory').open)$('bands').children[i].focus({preventScroll:true});
+};
+const undo=()=>{state.game.rounds.pop();go('game')};
+$('undo').onclick=undo;
+$('oops').onclick=undo;
+$('menu').onclick=()=>go('setup');
+$('again').onclick=()=>{const {names,target}=state.game;archive();state.game={names,target,rounds:[]};go('game')};
+$('change').onclick=()=>{archive();go('setup')};
+$('party').onclick=()=>throwConfetti();
+$('victory').addEventListener('cancel',e=>e.preventDefault());
+
+/* ---------- coriandoli ---------- */
+let bits=[], raf=0;
+const crownPath=new Path2D('M14 74 4 20 34 46 50 6 66 46 96 20 86 74Q50 58 14 74Z');
+const starPath=new Path2D('M0-10Q1.5-1.5 10 0 1.5 1.5 0 10-1.5 1.5-10 0-1.5-1.5 0-10Z');
+function stopConfetti(){cancelAnimationFrame(raf);raf=0;bits=[]}
+function throwConfetti(){
+  const c=$('confetti'), x=c.getContext('2d'), W=innerWidth, H=innerHeight, dpr=Math.min(devicePixelRatio||1,2);
+  c.width=W*dpr;c.height=H*dpr;x.scale(dpr,dpr);
+  const R=(a,b)=>a+Math.random()*(b-a), colors=['#f3c04a','#62b29a','#5b4a9f','#fff','#172536','#f3c04a','#b9abe4'];
+  const bit=o=>({w:R(7,13),h:R(10,18),a:R(0,6.3),va:R(-6,6),f:R(0,6.3),vf:R(5,12),s:R(0,6.3),col:colors[Math.random()*colors.length|0],kind:Math.random(),vx:0,vy:0,...o});
+  const paint=b=>{
+    x.save();x.translate(b.x,b.y);x.rotate(b.a);x.scale(1,Math.cos(b.f));x.fillStyle=b.col;
+    if(b.kind<.15){x.fillStyle='#f3c04a';x.scale(.3,.3);x.translate(-50,-45);x.fill(crownPath)} // coroncine
+    else if(b.kind<.35){x.scale(b.w/9,b.w/9);x.fill(starPath)} // stelline della scatola
+    else x.fillRect(-b.w/2,-b.h/2,b.w,b.h);
+    x.restore();
+  };
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){ // coriandoli fermi, ai lati e in alto
+    for(let i=0;i<110;i++){const top=i%2;paint(bit({x:top?R(0,W):Math.random()<.5?R(0,W*.1):R(W*.9,W),y:top?R(0,H*.14):R(0,H),f:R(-.9,.9)}))}
+    return;
+  }
+  // due cannoni dagli angoli in basso, poi una pioggia dall'alto
+  const up=Math.sqrt(H)*48;
+  for(let i=0;i<180;i++){const l=i%2;bits.push(bit({x:l?0:W,y:H,vx:(l?1:-1)*R(.1,1.1)*Math.max(W,500),vy:-up*R(.5,1.1)}))}
+  for(let i=0;i<140;i++)bits.push(bit({x:R(0,W),y:R(-H*1.6,-20),vy:R(80,200)}));
+  bits=bits.slice(-900);
+  cancelAnimationFrame(raf);
+  let last=performance.now();
+  const frame=now=>{
+    const t=Math.min(.04,Math.max(0,(now-last)/1000));last=now;
+    x.clearRect(0,0,W,H);
+    for(const b of bits){
+      b.vy+=750*t;
+      if(b.vy>210)b.vy+=(210-b.vy)*Math.min(1,5*t); // resistenza dell'aria
+      b.vx*=Math.exp(-1.1*t);b.s+=3*t;
+      b.x+=(b.vx+Math.sin(b.s)*35)*t;b.y+=b.vy*t;b.a+=b.va*t;b.f+=b.vf*t;
+      paint(b);
+    }
+    bits=bits.filter(b=>b.y<H+30);
+    raf=bits.length?requestAnimationFrame(frame):0;
+  };
+  raf=requestAnimationFrame(frame);
+}
+render();
+}
+</script>
+</body>
+</html>
